@@ -1,0 +1,136 @@
+{
+  "chapters": [
+    {
+      "id": "ch01",
+      "label": "الفصل 1",
+      "titleAr": "مقدمة في الحاسبات ولغات البرمجة",
+      "title": "Computers, Programs and C++",
+      "topicIds": [
+        "programming-languages",
+        "operating-systems",
+        "cpp-program-structure",
+        "program-development-cycle",
+        "programming-errors-and-style",
+        "algorithms-and-pseudocode"
+      ]
+    },
+    {
+      "id": "ch02",
+      "label": "الفصل 2",
+      "titleAr": "المتغيرات والمدخلات والعمليات",
+      "title": "Elementary Programming",
+      "topicIds": [
+        "variables-and-identifiers",
+        "console-input-and-output",
+        "numeric-data-types",
+        "arithmetic-operators",
+        "operator-precedence-and-assignment",
+        "type-conversion-and-numeric-errors"
+      ]
+    },
+    {
+      "id": "ch03",
+      "label": "الفصل 3",
+      "titleAr": "التحكم في المسار",
+      "title": "Selections",
+      "topicIds": [
+        "boolean-and-relational",
+        "if-statements",
+        "selection-pitfalls",
+        "random-numbers",
+        "logical-operators",
+        "switch-statement",
+        "conditional-operator"
+      ]
+    },
+    {
+      "id": "ch04",
+      "label": "الفصل 4",
+      "titleAr": "الدوال الرياضية والحروف والنصوص",
+      "title": "Math Functions, Characters and Strings",
+      "topicIds": [
+        "debugging",
+        "math-functions",
+        "character-and-ascii",
+        "escape-sequences",
+        "string-type",
+        "output-formatting",
+        "file-input-output"
+      ]
+    },
+    {
+      "id": "ch05",
+      "label": "الفصل 5",
+      "titleAr": "الحلقات التكرارية",
+      "title": "Loops",
+      "topicIds": [
+        "while-loop",
+        "sentinel-loops",
+        "do-while-loop",
+        "for-loop",
+        "loop-errors",
+        "nested-loops",
+        "end-of-file"
+      ]
+    },
+    {
+      "id": "ch06",
+      "label": "الفصل 6",
+      "titleAr": "الدوال",
+      "title": "Functions",
+      "topicIds": [
+        "defining-functions",
+        "void-functions",
+        "function-overloading",
+        "function-prototypes",
+        "default-arguments",
+        "inline-functions",
+        "variable-scope",
+        "pass-by-reference",
+        "stepwise-refinement"
+      ]
+    },
+    {
+      "id": "ch07",
+      "label": "الفصل 7",
+      "titleAr": "المصفوفات أحادية البعد",
+      "title": "Single-Dimensional Arrays",
+      "topicIds": [
+        "array-basics",
+        "array-processing",
+        "arrays-in-functions",
+        "linear-search",
+        "binary-search",
+        "selection-sort"
+      ]
+    },
+    {
+      "id": "ch08",
+      "label": "الفصل 8",
+      "titleAr": "النصوص والمصفوفات ثنائية الأبعاد",
+      "title": "C-Strings and Multidimensional Arrays",
+      "topicIds": [
+        "c-strings",
+        "c-string-functions",
+        "two-dimensional-arrays",
+        "processing-2d-arrays",
+        "multidimensional-arrays"
+      ]
+    },
+    {
+      "id": "ch09",
+      "label": "الفصل 9",
+      "titleAr": "الكائنات والكلاسات",
+      "title": "Objects and Classes",
+      "topicIds": [
+        "classes-and-objects",
+        "constructors",
+        "creating-objects",
+        "class-separation",
+        "data-field-encapsulation",
+        "scope-in-classes",
+        "class-abstraction"
+      ]
+    }
+  ]
+}
