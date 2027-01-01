@@ -105,8 +105,9 @@
   .wcard{background:#141c2b;border:1px solid #243149;border-radius:14px;padding:13px 14px;margin-bottom:10px}
   .wq{direction:ltr;text-align:left;font-size:15.5px;font-weight:600;color:#f2f6ff;line-height:1.45}
   .wq.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:14.5px}
-  .wrow{direction:ltr;text-align:left;font-size:14px;margin-top:8px;line-height:1.45}
-  .wrow .k{color:#8ea3c4;font-weight:700;margin-inline-end:6px}
+  .wrow{display:flex;align-items:baseline;gap:8px;direction:rtl;text-align:right;font-size:14px;margin-top:8px;line-height:1.5}
+  .wrow .k{color:#8ea3c4;font-weight:700;flex:0 0 auto}
+  .wrow .v{direction:ltr;text-align:left;unicode-bidi:isolate;flex:1 1 auto;word-break:break-word}
   .wrow.you{color:#ff8ea3}
   .wrow.right{color:#7ef0b0}
   .wrow.note{color:#c7d5ec;font-size:13.5px}
@@ -548,9 +549,9 @@ function showResult(){
       html += '<div class="wcard">';
       html += '<div class="wq' + (q.mono ? ' mono' : '') + '">' + esc(q.sec.split(' · ')[1] + ' · ' + q.num + ' — ' + q.q) + '</div>';
       if (q.code) html += '<div class="code" style="font-size:13.5px;padding:9px 10px;margin:8px 0 0">' + esc(q.code) + '</div>';
-      html += '<div class="wrow you"><span class="k">إجابتك:</span>' + esc(pickedText) + '</div>';
-      html += '<div class="wrow right"><span class="k">الصح:</span>' + esc(rightText) + '</div>';
-      if (q.note) html += '<div class="wrow note"><span class="k">ملاحظة:</span>' + esc(q.note) + '</div>';
+      html += '<div class="wrow you"><span class="k">إجابتك</span><span class="v" dir="ltr">' + esc(pickedText) + '</span></div>';
+      html += '<div class="wrow right"><span class="k">الصح</span><span class="v" dir="ltr">' + esc(rightText) + '</span></div>';
+      if (q.note) html += '<div class="wrow note"><span class="k">ملاحظة</span><span class="v" dir="ltr">' + esc(q.note) + '</span></div>';
       html += '</div>';
     }
   }
