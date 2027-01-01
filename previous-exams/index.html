@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1420">
+<title>امتحان البرمجة المهيكلة — امتحانات سابقة</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:#0e1420;color:#e9eefb;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans Arabic","Noto Naskh Arabic",sans-serif;
+    font-size:17px;line-height:1.55;
+    min-height:100dvh;
+    padding-bottom:calc(28px + env(safe-area-inset-bottom));
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:0 14px}
+
+  /* header */
+  header{
+    position:sticky;top:0;z-index:20;
+    background:rgba(14,20,32,.94);
+    backdrop-filter:saturate(140%) blur(8px);
+    border-bottom:1px solid #1e2a41;
+    padding:calc(10px + env(safe-area-inset-top)) 0 10px;
+  }
+  .htop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .hprog{font-size:14px;color:#9fb0cd;font-weight:600}
+  .hscore{
+    font-size:14px;font-weight:700;color:#7ef0b0;
+    background:#0f2a1f;border:1px solid #1f5a3f;border-radius:999px;
+    padding:4px 12px;white-space:nowrap;
+  }
+  .bar{height:6px;background:#1b2334;border-radius:99px;margin-top:9px;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3f8cff,#7ef0b0);border-radius:99px;transition:width .25s ease}
+
+  /* question */
+  .sec{font-size:12.5px;color:#7d8caa;letter-spacing:.2px;margin:18px 0 8px;direction:ltr;text-align:left}
+  .qcard{background:#141c2b;border:1px solid #243149;border-radius:18px;padding:16px 15px}
+  .qhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .qnum{
+    font-size:12.5px;font-weight:700;color:#9ecbff;background:#16263f;
+    border:1px solid #25436b;border-radius:999px;padding:3px 10px;direction:ltr
+  }
+  .tag{font-size:11.5px;color:#c9b6ff;background:#241c3d;border:1px solid #423469;border-radius:999px;padding:3px 9px}
+  .qtext{direction:ltr;text-align:left;font-size:18px;line-height:1.45;color:#f2f6ff;font-weight:600;margin:0}
+  .qtext.mono,.code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    direction:ltr;text-align:left
+  }
+  .qtext.mono{font-size:16px;font-weight:600}
+  .code{
+    background:#0a1020;border:1px solid #22314c;border-radius:12px;
+    padding:12px 13px;margin:12px 0 0;font-size:15px;color:#bfe2ff;
+    overflow-x:auto;white-space:pre-wrap;word-break:break-word
+  }
+
+  /* options */
+  .opts{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+  .opt{
+    display:block;width:100%;text-align:left;direction:ltr;
+    background:#1a2437;color:#eef3ff;border:1.5px solid #2b3a57;
+    border-radius:14px;padding:15px 14px;font-size:16.5px;line-height:1.4;
+    font-family:inherit;cursor:pointer;transition:transform .06s ease,background .15s,border-color .15s;
+    min-height:56px;
+  }
+  .opt:active{transform:scale(.988)}
+  .opt.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+  .opt.correct{background:#0f3524;border-color:#37d07f;color:#d9ffe9}
+  .opt.wrong{background:#3a1220;border-color:#ff5d78;color:#ffdbe3}
+  .opt.dim{opacity:.62}
+  .opt:disabled{cursor:default}
+
+  /* feedback */
+  .fb{margin-top:14px;border-radius:14px;padding:13px 14px;font-size:15px;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:#0f2a1f;border:1px solid #1f5a3f}
+  .fb.no{background:#2a1220;border:1px solid #5a1f33}
+  .fb .res{font-weight:800;font-size:15.5px;margin-bottom:5px}
+  .fb.ok .res{color:#7ef0b0}
+  .fb.no .res{color:#ff8ea3}
+  .fb .exp{direction:ltr;text-align:left;color:#cfdcf2;line-height:1.5}
+  .fb .exp .lbl{color:#8ea3c4;font-size:12.5px;display:block;margin-bottom:2px;direction:rtl;text-align:right}
+
+  /* next */
+  .next{
+    display:none;width:100%;margin-top:16px;padding:17px;border:0;border-radius:16px;
+    background:linear-gradient(180deg,#2f7cf6,#2566d8);color:#fff;font-size:18px;font-weight:800;
+    font-family:inherit;cursor:pointer;box-shadow:0 8px 22px rgba(37,102,216,.28)
+  }
+  .next.show{display:block}
+  .next:active{transform:scale(.99)}
+
+  /* result */
+  .score-card{background:#141c2b;border:1px solid #243149;border-radius:20px;padding:22px 16px;text-align:center;margin-top:16px}
+  .score-big{font-size:44px;font-weight:900;color:#fff;line-height:1.1}
+  .score-big small{font-size:20px;color:#8ea3c4;font-weight:700}
+  .pct{font-size:26px;font-weight:800;color:#7ef0b0;margin-top:6px}
+  .pct.low{color:#ffb457}
+  .pct.bad{color:#ff8ea3}
+  .score-sub{color:#9fb0cd;font-size:14.5px;margin-top:6px}
+  .h3{font-size:16px;font-weight:800;color:#e9eefb;margin:22px 0 10px;text-align:right}
+  .wcard{background:#141c2b;border:1px solid #243149;border-radius:14px;padding:13px 14px;margin-bottom:10px}
+  .wq{direction:ltr;text-align:left;font-size:15.5px;font-weight:600;color:#f2f6ff;line-height:1.45}
+  .wq.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:14.5px}
+  .wrow{direction:ltr;text-align:left;font-size:14px;margin-top:8px;line-height:1.45}
+  .wrow .k{color:#8ea3c4;font-weight:700;margin-inline-end:6px}
+  .wrow.you{color:#ff8ea3}
+  .wrow.right{color:#7ef0b0}
+  .wrow.note{color:#c7d5ec;font-size:13.5px}
+  .allgood{background:#0f2a1f;border:1px solid #1f5a3f;border-radius:14px;padding:15px;color:#d9ffe9;font-size:15.5px;text-align:center;line-height:1.5}
+  .again{
+    display:block;width:100%;margin-top:18px;padding:17px;border:0;border-radius:16px;
+    background:linear-gradient(180deg,#2f7cf6,#2566d8);color:#fff;font-size:18px;font-weight:800;
+    font-family:inherit;cursor:pointer
+  }
+  .again:active{transform:scale(.99)}
+  .disclaimer{margin-top:16px;background:#141c2b;border:1px solid #243149;border-radius:14px;padding:14px;color:#b9c8e2;font-size:13.5px;line-height:1.6}
+  .disclaimer b{color:#e9eefb}
+  .disclaimer ul{margin:8px 0 0;padding-inline-start:20px}
+  .disclaimer li{margin-bottom:6px}
+  .foot{text-align:center;color:#5c6b87;font-size:12px;margin-top:22px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header id="hdr" hidden>
+  <div class="wrap">
+    <div class="htop">
+      <div class="hprog" id="hprog">سؤال 1 من 47</div>
+      <div class="hscore" id="hscore">✓ 0 صح</div>
+    </div>
+    <div class="bar"><i id="hbar"></i></div>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<script>
+"use strict";
+
+/* ------------------------------------------------------------------
+   All questions come from the previous-exams PDF (5 pages).
+   Question text and options are kept exactly as the file has them.
+   ans = index of the correct option. note = the file's own note,
+   or (derived:true) a short explanation from standard C++ rules when
+   the file gives no answer at all.
+------------------------------------------------------------------- */
+var Q = [
+  /* ---------- Part 1 ---------- */
+  {sec:"Part 1 · C++ Solved (1–5)", num:"Q1",
+   q:"Which cannot be seen in arithmetic instructions?",
+   opts:["1) {}","2) None of the above","3) ()","4) []"], ans:0,
+   note:"Only () is used in arithmetic instructions. Official answer: 1) {}."},
+
+  {sec:"Part 1 · C++ Solved (1–5)", num:"Q2",
+   q:"Hierarchy decides which operator",
+   opts:["1) operates on largest numbers","2) is most important","3) is used first","4) is fastest"], ans:2,
+   note:"Operator hierarchy (precedence) decides which operator is evaluated first, so it is used first.", derived:true},
+
+  {sec:"Part 1 · C++ Solved (1–5)", num:"Q3",
+   q:"char ch='Z'; would store in ch ...", mono:true,
+   opts:["1) The character Z","2) Z with single inverted commas","3) ASCII value of Z","4) None of the above"], ans:2,
+   note:"Stored in memory as ASCII code (90)."},
+
+  {sec:"Part 1 · C++ Solved (1–5)", num:"Q4",
+   q:"double x=3/5; cout<<x--+1;", mono:true,
+   opts:["1) 0","2) 1","3) 0.6","4) 1.6"], ans:1,
+   note:"3/5 = 0 (integer division), then 0+1 = 1."},
+
+  {sec:"Part 1 · C++ Solved (1–5)", num:"Q5",
+   q:"int i=5,j; j=i+++i+++i++; cout<<i<<j;", mono:true,
+   opts:["1) Error message","2) 8 24","3) 5 15","4) 8 15"], ans:3,
+   note:"Exam answer: 8 15."},
+
+  /* ---------- Part 2 ---------- */
+  {sec:"Part 2 · C++ Solved (6–10)", num:"Q6",
+   q:"To use cin/cout, program does not include iostream.",
+   opts:["1) false","2) true"], ans:0,
+   note:"It MUST include <iostream>."},
+
+  {sec:"Part 2 · C++ Solved (6–10)", num:"Q7",
+   q:"Reserved words can be used as identifiers.",
+   opts:["1) false","2) true"], ans:0,
+   note:"int, while cannot be variable names."},
+
+  {sec:"Part 2 · C++ Solved (6–10)", num:"Q8",
+   q:"A loader transfers executable code into hard disk.",
+   opts:["1) true","2) false"], ans:1,
+   note:"Loader loads it into MEMORY for CPU."},
+
+  {sec:"Part 2 · C++ Solved (6–10)", num:"Q9",
+   q:"Every C++ program has not a function called main.",
+   opts:["1) true","2) false"], ans:1,
+   note:"Every program MUST have main."},
+
+  {sec:"Part 2 · C++ Solved (6–10)", num:"Q10",
+   q:"Space inside ==, <=, >=, != does not create syntax error.",
+   opts:["1) false","2) true"], ans:0,
+   note:"= = is an error. No space allowed."},
+
+  /* ---------- Part 3 ---------- */
+  {sec:"Part 3 · True/False + Output", num:"1a",
+   q:"Compilers translate high-level to machine/object code.",
+   opts:["True","False"], ans:0,
+   note:"A compiler turns high-level source into object (machine) code.", derived:true},
+
+  {sec:"Part 3 · True/False + Output", num:"1b",
+   q:"Reserved words can be used as identifiers.",
+   opts:["True","False"], ans:1,
+   note:"Same statement as Q7: words like int and while cannot be identifiers.", derived:true},
+
+  {sec:"Part 3 · True/False + Output", num:"1c",
+   q:"Body of while loop may not execute at all.",
+   opts:["True","False"], ans:0,
+   note:"while is a pretest loop: it checks the condition first, so the body can run zero times.", derived:true},
+
+  {sec:"Part 3 · True/False + Output", num:"1d",
+   q:"Space inside ==, <=, >=, != does not create syntax error.",
+   opts:["True","False"], ans:1,
+   note:"Same statement as Q10: = = is an error, no space allowed.", derived:true},
+
+  {sec:"Part 3 · True/False + Output", num:"1e",
+   q:"Expression in if/if..else is usually logical.",
+   opts:["True","False"], ans:0,
+   note:"Confirmed by Part 5, question 17 (answer: True).", derived:true},
+
+  {sec:"Part 3 · True/False + Output", num:"2",
+   code:"i=2,temp=1; while(i<4){temp=temp*(i-1);i++;}",
+   q:"output?", mono:true,
+   reveal:"i = 4 and temp = 2",
+   note:"Correct as written."},
+
+  {sec:"Part 3 · True/False + Output", num:"3",
+   code:"x=5,y=50; do x=x+10; while(x<y); cout<<x<<y",
+   q:"output?", mono:true,
+   reveal:"Executes 5 times · Final output: 55 50",
+   note:"Correction: 15,25,35,45,55. Last is 55."},
+
+  /* ---------- Part 4 ---------- */
+  {sec:"Part 4 · Final Exam Q1–15", num:"1",
+   q:"Which header file must be included to use pow?",
+   opts:["A) #include<cmath>","B) #include<iostream>","C) #include<csqrt>","D) #include<cpow>"], ans:0,
+   note:"pow is a math function, declared in <cmath>.", derived:true},
+
+  {sec:"Part 4 · Final Exam Q1–15", num:"2",
+   q:"Which correctly declares an array in C++?",
+   opts:["A) array[10];","B) array array[10];","C) int array[10];","D) int array;"], ans:2,
+   note:"An array needs a type, a name and a size in brackets.", derived:true},
+
+  {sec:"Part 4 · Final Exam Q1–15", num:"3",
+   q:"Can a for loop contain another for loop?",
+   opts:["A) no","B) yes","C) runtime error","D) none of the above"], ans:1,
+   note:"Nested loops are allowed: the inner for runs fully for each outer iteration.", derived:true},
+
+  {sec:"Part 4 · Final Exam Q1–15", num:"4",
+   q:"Identify the correct pre-increment operator.",
+   opts:["A) ++n","B) +n","C) -n","D) n+"], ans:0,
+   note:"++ before the variable increments it first, then the value is used.", derived:true},
+
+  {sec:"Part 4 · Final Exam Q1–15", num:"5",
+   q:"Which loop is best when number of iterations is known?",
+   opts:["A) for loop","B) While loop","C) Do while","D) All of the above"], ans:0,
+   note:"A for loop puts start, condition and update in one line, so it fits a known count.", derived:true},
+
+  {sec:"Part 4 · Final Exam Q1–15", num:"6",
+   q:"Using which data type can 19.54 be represented?",
+   opts:["A) void","B) double","C) int","D) none of the above"], ans:1,
+   note:"A decimal fraction needs a floating-point type; int would drop the fraction.", derived:true},
+
+  {sec:"Part 4 · Final Exam Q1–15", num:"7",
+   q:"Can any function call itself?",
+   opts:["A) no","B) runtime error","C) yes","D) none of the above"], ans:2,
+   note:"A function calling itself is recursion, and it is allowed.", derived:true},
+
+  {sec:"Part 4 · Final Exam Q1–15", num:"8",
+   q:"Which is mandatory in a function?",
+   opts:["A) return type","B) parameters","C) function name","D) both (A) and (C)"], ans:3,
+   note:"A function needs a return type and a name; parameters are optional.", derived:true},
+
+  {sec:"Part 4 · Final Exam Q1–15", num:"9",
+   q:"What is do-while loop also known as?",
+   opts:["A) exit control","B) entry control","C) pre-tested","D) all of the above"], ans:0,
+   note:"Its condition is tested after the body, so it is an exit-controlled (post-test) loop.", derived:true},
+
+  {sec:"Part 4 · Final Exam Q1–15", num:"10",
+   q:"Which loop is guaranteed to execute at-least once?",
+   opts:["A) for loop","B) do while","C) while","D) none of the above"], ans:1,
+   note:"The body runs before the condition is tested.", derived:true},
+
+  {sec:"Part 4 · Final Exam Q1–15", num:"11",
+   q:"int a=10,b,c; b=a++; c=a; cout<<a<<b<<c; Output?", mono:true,
+   opts:["A) 10 11 11","B) 11 11 11","C) 11 10 11","D) 10 11 10"], ans:2,
+   note:"a++ gives 10 to b then a becomes 11, and c takes 11.", derived:true},
+
+  {sec:"Part 4 · Final Exam Q1–15", num:"12",
+   q:"Which is the correct identifier?",
+   opts:["A) 3VAR_NAME","B) $var_name","C) 3var_name","D) Var_name_5"], ans:3,
+   note:"An identifier cannot start with a digit, and $ is not allowed.", derived:true},
+
+  {sec:"Part 4 · Final Exam Q1–15", num:"13",
+   q:"Correct syntax to read a single character in C++?",
+   opts:["A) read ch()","B) getlin ch()","C) get ch()","D) scanf(ch)"], ans:2,
+   note:"Option text as the file has it. The real C++ form is cin.get(ch) (or cin >> ch); read and getlin are not C++ functions.", derived:true},
+
+  {sec:"Part 4 · Final Exam Q1–15", num:"14",
+   q:"int array[]={10,20,30}; cout<<-2[array]; Output?", mono:true,
+   opts:["A) -20","B) -30","C) -15","D) compilation error"], ans:1,
+   note:"array[2] is 30, and 2[array] means the same thing; negated it is -30.", derived:true},
+
+  {sec:"Part 4 · Final Exam Q1–15", num:"15",
+   q:"const int a=10; a++; cout<<a; Output?", mono:true,
+   opts:["A) compilation error","B) 10","C) linking error","D) 11"], ans:0,
+   note:"a is const, so changing it is a compile-time error.", derived:true},
+
+  /* ---------- Part 5 ---------- */
+  {sec:"Part 5 · True / False (16–30)", num:"16",
+   q:"Compilers translate high-level language into machine code, called object code.",
+   opts:["A) True","B) False"], ans:0,
+   note:"The file's answer is A) True. That is exactly what a compiler does.", derived:true},
+
+  {sec:"Part 5 · True / False (16–30)", num:"17",
+   q:"The expression in an if or if...else structure is usually a logical expression.",
+   opts:["A) True","B) False"], ans:0,
+   note:"The file's answer is A) True: the condition is a logical (true/false) expression.", derived:true},
+
+  {sec:"Part 5 · True / False (16–30)", num:"18",
+   q:"When inputting data, operator >> skips all leading whitespace characters.",
+   opts:["A) True","B) False"], ans:0,
+   note:"The file's answer is A) True: >> skips leading spaces, tabs and newlines before reading.", derived:true},
+
+  {sec:"Part 5 · True / False (16–30)", num:"19",
+   q:"It is possible that the body of a while loop may not execute at all.",
+   opts:["A) True","B) False"], ans:0,
+   note:"The file's answer is A) True: if the condition is false at the start, the body is skipped.", derived:true},
+
+  {sec:"Part 5 · True / False (16–30)", num:"20",
+   q:"Putting a semicolon at the end of the for loop is not a semantic error.",
+   opts:["A) True","B) False"], ans:1,
+   note:"The file's answer is B) False: the stray semicolon makes the loop body empty, which is a logic (semantic) error.", derived:true},
+
+  {sec:"Part 5 · True / False (16–30)", num:"21",
+   q:"string variables usually are initialized to the empty string.",
+   opts:["A) True","B) False"], ans:0,
+   note:"The file's answer is A) True: a string with no initializer starts out empty.", derived:true},
+
+  {sec:"Part 5 · True / False (16–30)", num:"22",
+   q:"Same-priority operators are evaluated from right to left.",
+   opts:["A) True","B) False"], ans:1,
+   note:"The file's answer is B) False: same-priority operators go left to right (assignment is the exception).", derived:true},
+
+  {sec:"Part 5 · True / False (16–30)", num:"23",
+   q:"In C++, you can have an else clause without matching the if clause.",
+   opts:["A) True","B) False"], ans:1,
+   note:"The file's answer is B) False: an else must match a preceding if.", derived:true},
+
+  {sec:"Part 5 · True / False (16–30)", num:"24",
+   q:"A local variable can be used only within its statement block.",
+   opts:["A) True","B) False"], ans:0,
+   note:"The file's answer is A) True: a local variable lives inside the block that declares it.", derived:true},
+
+  {sec:"Part 5 · True / False (16–30)", num:"25",
+   q:"Some algorithms require selection from several alternatives.",
+   opts:["A) True","B) False"], ans:0,
+   note:"The file's answer is A) True: that is what if...else if chains and switch are for.", derived:true},
+
+  {sec:"Part 5 · True / False (16–30)", num:"26",
+   q:"An accumulator is incremented by a constant, a counter by a varying value.",
+   opts:["A) True","B) False"], ans:1,
+   note:"The file's answer is B) False: it is the other way round. A counter goes up by a constant, an accumulator adds a varying value.", derived:true},
+
+  {sec:"Part 5 · True / False (16–30)", num:"27",
+   q:"The second argument in for clause updates the counter variable.",
+   opts:["A) True","B) False"], ans:1,
+   note:"The file's answer is B) False: the second part is the condition; the third part updates the counter.", derived:true},
+
+  {sec:"Part 5 · True / False (16–30)", num:"28",
+   q:"A repetition structure can be pretest or posttest loop.",
+   opts:["A) True","B) False"], ans:0,
+   note:"The file's answer is A) True: while/for are pretest, do-while is posttest.", derived:true},
+
+  {sec:"Part 5 · True / False (16–30)", num:"29",
+   q:"In do-while, multiple statements must be in a statement block.",
+   opts:["A) True","B) False"], ans:0,
+   note:"The file's answer is A) True: do-while needs braces for more than one statement.", derived:true},
+
+  {sec:"Part 5 · True / False (16–30)", num:"30",
+   q:"Few C++ programmers enter function definitions below main().",
+   opts:["A) True","B) False"], ans:1,
+   note:"The file's answer is B) False: definitions are usually written below main(), with prototypes above.", derived:true}
+];
+
+/* ---------- state ---------- */
+var order = [], idx = 0, score = 0, wrong = [], answered = false;
+
+var app = document.getElementById('app');
+var hdr = document.getElementById('hdr');
+var hprog = document.getElementById('hprog');
+var hscore = document.getElementById('hscore');
+var hbar = document.getElementById('hbar');
+
+function shuffle(a){
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function start(){
+  order = shuffle(Q.map(function(_, i){ return i; }));
+  idx = 0; score = 0; wrong = []; answered = false;
+  hdr.hidden = false;
+  window.scrollTo(0, 0);
+  render();
+}
+
+function updateHeader(){
+  hprog.textContent = 'سؤال ' + (idx + 1) + ' من ' + Q.length;
+  hscore.textContent = '✓ ' + score + ' صح';
+  hbar.style.width = ((idx) / Q.length * 100) + '%';
+}
+
+function render(){
+  answered = false;
+  var q = Q[order[idx]];
+  updateHeader();
+
+  var html = '';
+  html += '<div class="sec">' + esc(q.sec) + '</div>';
+  html += '<div class="qcard">';
+  html += '<div class="qhead"><span class="qnum">' + esc(q.num) + '</span>';
+  if (q.reveal) html += '<span class="tag">إجابة مباشرة</span>';
+  html += '</div>';
+  html += '<p class="qtext' + (q.mono ? ' mono' : '') + '">' + esc(q.q) + '</p>';
+  if (q.code) html += '<div class="code">' + esc(q.code) + '</div>';
+  html += '<div class="opts" id="opts">';
+
+  if (q.reveal){
+    html += '<button class="opt" type="button" data-i="0">' + esc(q.reveal) + '</button>';
+  } else {
+    for (var i = 0; i < q.opts.length; i++){
+      var mono = /[<>=;(){}]/.test(q.opts[i]) ? ' mono' : '';
+      html += '<button class="opt' + mono + '" type="button" data-i="' + i + '">' + esc(q.opts[i]) + '</button>';
+    }
+  }
+  html += '</div>';
+  html += '<div class="fb" id="fb"></div>';
+  html += '<button class="next" type="button" id="next">' + (idx === Q.length - 1 ? 'شوف النتيجة' : 'التالي') + '</button>';
+  html += '</div>';
+
+  app.innerHTML = html;
+
+  var btns = app.querySelectorAll('.opt');
+  for (var b = 0; b < btns.length; b++){
+    btns[b].addEventListener('click', onPick);
+  }
+  document.getElementById('next').addEventListener('click', onNext);
+}
+
+function onPick(e){
+  if (answered) return;
+  answered = true;
+
+  var q = Q[order[idx]];
+  var picked = parseInt(e.currentTarget.getAttribute('data-i'), 10);
+  var right = q.reveal ? 0 : q.ans;
+  var ok = (picked === right);
+
+  if (ok) score++; else wrong.push({ q: order[idx], picked: picked });
+
+  var btns = app.querySelectorAll('.opt');
+  for (var i = 0; i < btns.length; i++){
+    var bi = parseInt(btns[i].getAttribute('data-i'), 10);
+    btns[i].disabled = true;
+    if (bi === right) btns[i].classList.add('correct');
+    else if (bi === picked) btns[i].classList.add('wrong');
+    else btns[i].classList.add('dim');
+  }
+
+  var fb = document.getElementById('fb');
+  fb.className = 'fb show ' + (ok ? 'ok' : 'no');
+  var out = '';
+  if (ok){
+    out += '<div class="res">صح ✓</div>';
+  } else {
+    out += '<div class="res">غلط ✕</div>';
+    var correctText = q.reveal ? q.reveal : q.opts[right];
+    out += '<div class="exp"><span class="lbl">الإجابة الصح</span>' + esc(correctText) + '</div>';
+  }
+  if (q.note){
+    out += '<div class="exp" style="margin-top:8px"><span class="lbl">' +
+           (q.derived ? 'شرح إضافي' : 'ملاحظة الملف') + '</span>' + esc(q.note) + '</div>';
+  }
+  fb.innerHTML = out;
+
+  document.getElementById('next').classList.add('show');
+  updateHeader();
+
+  var nb = document.getElementById('next');
+  if (nb.getBoundingClientRect().bottom > window.innerHeight){
+    fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+}
+
+function onNext(){
+  if (idx === Q.length - 1){ showResult(); return; }
+  idx++;
+  window.scrollTo(0, 0);
+  render();
+}
+
+function showResult(){
+  var total = Q.length;
+  var pct = Math.round(score / total * 100);
+  var cls = pct >= 80 ? '' : (pct >= 60 ? 'low' : 'bad');
+  var msg = pct >= 90 ? 'جاهز للامتحان. راجع الغلط بس ونام.'
+          : pct >= 75 ? 'مستواك حلو. ثبّت اللي غلطت فيه.'
+          : pct >= 50 ? 'فيه حاجات محتاجة مراجعة تانية النهاردة.'
+          : 'راجع الملف تاني قبل ما تعيد.';
+
+  hprog.textContent = 'النتيجة النهائية';
+  hbar.style.width = '100%';
+  hscore.textContent = '✓ ' + score + ' صح';
+
+  var html = '';
+  html += '<div class="score-card">';
+  html += '<div class="score-big">' + score + ' <small>من ' + total + '</small></div>';
+  html += '<div class="pct ' + cls + '">' + pct + '%</div>';
+  html += '<div class="score-sub">' + msg + '</div>';
+  html += '</div>';
+
+  if (wrong.length === 0){
+    html += '<div class="h3">الأسئلة الغلط</div>';
+    html += '<div class="allgood">مفيش ولا غلطة. كل الـ ' + total + ' سؤال صح.</div>';
+  } else {
+    html += '<div class="h3">الأسئلة اللي غلطت فيها (' + wrong.length + ')</div>';
+    for (var w = 0; w < wrong.length; w++){
+      var q = Q[wrong[w].q];
+      var pickedText = q.reveal ? q.reveal : q.opts[wrong[w].picked];
+      var rightText = q.reveal ? q.reveal : q.opts[q.ans];
+      html += '<div class="wcard">';
+      html += '<div class="wq' + (q.mono ? ' mono' : '') + '">' + esc(q.sec.split(' · ')[1] + ' · ' + q.num + ' — ' + q.q) + '</div>';
+      if (q.code) html += '<div class="code" style="font-size:13.5px;padding:9px 10px;margin:8px 0 0">' + esc(q.code) + '</div>';
+      html += '<div class="wrow you"><span class="k">إجابتك:</span>' + esc(pickedText) + '</div>';
+      html += '<div class="wrow right"><span class="k">الصح:</span>' + esc(rightText) + '</div>';
+      if (q.note) html += '<div class="wrow note"><span class="k">ملاحظة:</span>' + esc(q.note) + '</div>';
+      html += '</div>';
+    }
+  }
+
+  html += '<div class="disclaimer"><b>عن الإجابات:</b><ul>' +
+    '<li>Part 1–3 و Part 5: الإجابة من الملف نفسه (ملاحظته أو إجابته الرسمية).</li>' +
+    '<li>Part 4 (15 سؤال): الملف مش بيكتب إجاباتها، فالإجابات متأكدة من قواعد C++ القياسية، والشرح مكتوب «شرح إضافي».</li>' +
+    '<li>أقل سؤال صيغته واضحة هو Part 4 رقم 13: الخيارات مكتوبة «get ch()» والصح في C++ هو <span dir="ltr">cin.get(ch)</span>.</li>' +
+    '<li>سؤال 2 و3 في Part 3 بطاقات إجابة مباشرة، مش اختيار من متعدد، وبتتحسب ضمن الدرجة.</li>' +
+    '</ul></div>';
+
+  html += '<button class="again" type="button" id="again">حاول تاني</button>';
+  html += '<div class="foot">امتحانات سابقة — C++ Solved Questions &amp; Final Exam Review<br>الترتيب بيتغير كل مرة · بدون مؤقت</div>';
+
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+  document.getElementById('again').addEventListener('click', start);
+}
+
+start();
+</script>
+</body>
+</html>
